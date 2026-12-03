@@ -6,6 +6,8 @@
 // result is always within the ranges below (fuzz-tested), so the rest of the
 // app never checks a field again.
 
+import { EDGE_PROFILES, type EdgeProfile } from 'maker-kit/core/edges';
+
 export const STATE_VERSION = 1;
 
 export const OUTLINE_KINDS = [
@@ -36,9 +38,8 @@ export const PRIMITIVE_KINDS = [
 ] as const satisfies readonly OutlineKind[];
 export type PrimitiveKind = (typeof PRIMITIVE_KINDS)[number];
 
-/** The profile of the plate's outer top and bottom edges (spec §2.2a). */
-export const EDGE_PROFILES = ['fillet', 'chamfer'] as const;
-export type EdgeProfile = (typeof EDGE_PROFILES)[number];
+/** The profile of the plate's outer top and bottom edges (spec §2.2a): the kit's `core/edges`. */
+export { EDGE_PROFILES, type EdgeProfile };
 /** Which of the plate's outer edges are rounded or chamfered (spec §2.2a). */
 export const EDGE_SIDES = ['both', 'top', 'bottom'] as const;
 export type EdgeSides = (typeof EDGE_SIDES)[number];

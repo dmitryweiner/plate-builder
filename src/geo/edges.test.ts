@@ -1,74 +1,11 @@
+// The plate's own slabs; the profile and its terraces are tested in the kit.
+
 import { describe, expect, it } from 'vitest';
-import { EDGE_JITTER, EDGE_MIN_GAP, EDGE_STEP, edgeInset, edgeLevels, edgeOn, edgeSlabs, topEdgeSlabs } from './edges';
+import { EDGE_JITTER, EDGE_MIN_GAP, EDGE_STEP, edgeLevels } from 'maker-kit/core/edges';
+import { edgeOn, edgeSlabs } from './edges';
 import { defaultPlate, type Plate } from './state';
 
 const plate = (over: Partial<Plate>): Plate => ({ ...defaultPlate(), ...over });
-
-describe('edgeInset', () => {
-  it('follows a quarter circle for a fillet', () => {
-    expect(edgeInset(2, 'fillet', 0)).toBeCloseTo(2, 12);
-    expect(edgeInset(2, 'fillet', 2)).toBeCloseTo(0, 12);
-    const t = 2 * (1 - Math.cos(Math.PI / 4));
-    expect(edgeInset(2, 'fillet', t)).toBeCloseTo(2 * (1 - Math.sin(Math.PI / 4)), 12);
-  });
-
-  it('follows a 45° line for a chamfer', () => {
-    expect(edgeInset(2, 'chamfer', 0)).toBe(2);
-    expect(edgeInset(2, 'chamfer', 0.5)).toBe(1.5);
-    expect(edgeInset(2, 'chamfer', 2)).toBe(0);
-  });
-
-  it('is 0 beyond the edge and r at its face or past it', () => {
-    expect(edgeInset(2, 'fillet', 3)).toBe(0);
-    expect(edgeInset(2, 'chamfer', -1)).toBe(2);
-  });
-});
-
-describe('edgeLevels', () => {
-  it('has none for a sharp edge', () => {
-    expect(edgeLevels(0, 'fillet', EDGE_STEP.export)).toEqual([]);
-  });
-
-  it.each([
-    [1.5, 'fillet', 'preview', 5],
-    [1.5, 'fillet', 'export', 24],
-    [1.5, 'chamfer', 'preview', 5],
-    [1.5, 'chamfer', 'export', 22],
-    [0.2, 'fillet', 'preview', 4],
-    [10, 'fillet', 'export', 48],
-  ] as const)('%s mm %s, %s: %i levels', (size, profile, quality, count) => {
-    expect(edgeLevels(size, profile, EDGE_STEP[quality])).toHaveLength(count);
-  });
-
-  it.each(['fillet', 'chamfer'] as const)('%s: slabs up to the edge’s end, each at the profile’s middle', (profile) => {
-    const r = 2;
-    const levels = edgeLevels(r, profile, EDGE_STEP.export);
-    expect(levels.at(-1)?.t).toBeCloseTo(r, 12);
-    let below = 0;
-    let wider = r;
-    for (const { t, inset } of levels) {
-      expect(t).toBeGreaterThan(below);
-      expect(inset).toBeLessThan(wider);
-      expect(inset).toBeGreaterThan(0);
-      // the slab's inset is the profile's between its own two heights
-      expect(inset).toBeLessThan(edgeInset(r, profile, below));
-      expect(inset).toBeGreaterThan(edgeInset(r, profile, t));
-      below = t;
-      wider = inset;
-    }
-  });
-
-  it('samples a fillet uniformly in angle: its middle on the circle', () => {
-    const r = 2;
-    const levels = edgeLevels(r, 'fillet', EDGE_STEP.preview);
-    const n = levels.length;
-    levels.forEach(({ t, inset }, k) => {
-      expect(t).toBeCloseTo(r * (1 - Math.cos(((k + 1) / n) * (Math.PI / 2))), 12);
-      const mid = ((k + 0.5) / n) * (Math.PI / 2);
-      expect(inset).toBeCloseTo(r * (1 - Math.sin(mid)), 12);
-    });
-  });
-});
 
 describe('edgeOn', () => {
   it('is the size on a rounded face, 0 on a sharp one', () => {
@@ -166,36 +103,5 @@ describe('edgeSlabs', () => {
     const slabs = edgeSlabs(p, EDGE_STEP.export, 3.2);
     expect(slabs).toHaveLength(31);
     for (const { z0, z1 } of slabs) for (const z of [z0, z1]) expect(Math.abs(z - 3)).toBeGreaterThan(EDGE_JITTER / 2);
-  });
-});
-
-describe('topEdgeSlabs (a raised text’s top edge)', () => {
-  it('is one slab from its foot to its top when sharp', () => {
-    expect(topEdgeSlabs(1.5, 4, 0, 'fillet', EDGE_STEP.export)).toEqual([{ inset: 0, z0: 1.5, z1: 4 }]);
-  });
-
-  it('stacks the wall, then the terraces, each on the last, the top one at the top', () => {
-    // a 0.5 mm chamfer in a preview: four levels of 0.125 mm
-    const slabs = topEdgeSlabs(1.5, 4, 0.5, 'chamfer', EDGE_STEP.preview);
-    expect(slabs).toHaveLength(5);
-    expect(slabs[0]).toEqual({ inset: 0, z0: 1.5, z1: 4 - 0.5 - EDGE_JITTER });
-    for (let k = 1; k < slabs.length; k++) {
-      expect(slabs[k].z0).toBe(slabs[k - 1].z1);
-      expect(slabs[k].inset - slabs[k - 1].inset).toBeGreaterThanOrEqual(EDGE_MIN_GAP);
-    }
-    expect(slabs.at(-1)).toEqual({ inset: 0.4375 + EDGE_JITTER, z0: 4 - 0.125 - EDGE_JITTER, z1: 4 });
-  });
-
-  it('drops a fillet’s last terrace, as close to the wall as the gap', () => {
-    const slabs = topEdgeSlabs(1.5, 4, 1, 'fillet', EDGE_STEP.preview);
-    // four levels, the wall's one dropped: the wall and three terraces
-    expect(slabs.map(({ inset }) => Math.round(inset * 1000) / 1000)).toEqual([0, 0.171, 0.447, 0.807]);
-    expect(slabs[0].z1).toBeCloseTo(4 - (1 - Math.cos((3 * Math.PI) / 8)) - EDGE_JITTER, 9);
-  });
-
-  it('at the largest size, the edge’s foot is under the base’s top, still above the slab’s foot', () => {
-    const slabs = topEdgeSlabs(1.5, 4, 1, 'chamfer', EDGE_STEP.export);
-    expect(slabs[0].z1).toBeCloseTo(3 - EDGE_JITTER, 9);
-    expect(slabs[0].z1).toBeGreaterThan(1.5);
   });
 });

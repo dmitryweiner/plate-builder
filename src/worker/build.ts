@@ -7,7 +7,9 @@
 
 import type { CrossSection, Manifold } from 'manifold-3d';
 import { elementBox } from '../geo/boxes';
-import { EDGE_STEP, edgeOn, edgeSlabs, topEdgeSlabs } from '../geo/edges';
+import { EDGE_STEP } from 'maker-kit/core/edges';
+import { edgeOn, edgeSlabs } from '../geo/edges';
+import { shrunkRings, terraceSolid, topEdgePrism, type Rings } from 'maker-kit/csg/terraces';
 import { heightfieldMesh } from 'maker-kit/3d/heightfield';
 import { LEVEL, sampleField, traceContours, type TextRaster } from 'maker-kit/core/raster';
 import { heightField, processPixels, type Raster } from '../geo/heightmap';
@@ -315,80 +317,6 @@ function raisedBase(
   return base;
 }
 
-const reversed = <T>(rings: readonly T[][]): T[][] => rings.map((ring) => ring.toReversed());
-
-interface Terrace {
-  inset: number;
-  z0: number;
-  z1: number;
-  /** the shrunk outline, outer rings counter-clockwise */
-  rings: [number, number][][];
-}
-
-/**
- * A stack of terraces as one mesh, built directly: each slab's walls, the
- * step between two neighbours (the ring between their outlines, up where
- * the upper one is narrower, down where it is wider), the two caps. A
- * union of the slabs' prisms would be the same solid, many times slower.
- */
-function terraceSolid(csg: CsgApi, scope: CsgScope, terraces: readonly Terrace[]): Manifold {
-  const positions: number[] = [];
-  const triangles: number[] = [];
-  const ringsAt = (rings: Terrace['rings'], z: number): number[][] =>
-    rings.map((ring) =>
-      ring.map(([x, y]) => {
-        positions.push(x, y, z);
-        return positions.length / 3 - 1;
-      }),
-    );
-  // a flat region given by its rings, on the vertices each ring has here; facing up or down
-  const face = (rings: Terrace['rings'], ids: number[][], up: boolean) => {
-    const flat = ids.flat();
-    for (const [a, b, c] of csg.triangulate(rings)) triangles.push(flat[a], up ? flat[b] : flat[c], up ? flat[c] : flat[b]);
-  };
-  let below: { inset: number; rings: Terrace['rings']; ids: number[][] } | null = null;
-  for (const terrace of terraces) {
-    const bottom = ringsAt(terrace.rings, terrace.z0);
-    const top = ringsAt(terrace.rings, terrace.z1);
-    bottom.forEach((ring, r) => {
-      for (let i = 0; i < ring.length; i++) {
-        const j = (i + 1) % ring.length;
-        triangles.push(ring[i], ring[j], top[r][j], ring[i], top[r][j], top[r][i]);
-      }
-    });
-    if (!below) face(terrace.rings, bottom, false);
-    else if (terrace.inset > below.inset) face([...below.rings, ...reversed(terrace.rings)], [...below.ids, ...reversed(bottom)], true);
-    else face([...terrace.rings, ...reversed(below.rings)], [...bottom, ...reversed(below.ids)], false);
-    below = { inset: terrace.inset, rings: terrace.rings, ids: top };
-  }
-  if (below) face(below.rings, below.ids, true);
-  return meshSolid(csg, scope, { positions: Float32Array.from(positions), indices: Uint32Array.from(triangles) }, 'the edges’ terraces');
-}
-
-/** A section shrunk by an inset as rings; an arc's vertices simplified, as a float32 cannot tell them apart. */
-function shrunkRings(scope: CsgScope, section: CrossSection, inset: number): Terrace['rings'] {
-  if (inset === 0) return section.toPolygons();
-  const offset = scope.keep(section.offset(-inset, 'Round', 2, segmentsFor(inset)));
-  return scope.keep(offset.simplify(CHORD_TOLERANCE / 10)).toPolygons();
-}
-
-/**
- * A raised text from inside the base up to its height (spec §4): a prism,
- * or, with its top edge rounded or chamfered, `topEdgeSlabs` as one
- * terraced mesh, each slab the text shrunk by its inset. A stroke thinner
- * than twice the inset has no slab there: its stack ends lower, in a ridge.
- */
-function raisedText(csg: CsgApi, scope: CsgScope, text: TextElement, section: CrossSection, thickness: number, quality: Quality): Manifold {
-  const z0 = thickness / 2;
-  const top = thickness + text.height;
-  if (text.edgeSize <= 0) return prismOf(scope, section, z0, top);
-  const terraces = topEdgeSlabs(z0, top, text.edgeSize, text.edgeProfile, EDGE_STEP[quality]).flatMap((slab) => {
-    const rings = shrunkRings(scope, section, slab.inset);
-    return rings.length > 0 ? [{ ...slab, rings }] : [];
-  });
-  return terraceSolid(csg, scope, terraces);
-}
-
 /**
  * The outline's prisms from the back face up to a height, with the edges
  * (spec §2.2a) rounded or chamfered: the slabs of `geo/edges.ts` as one
@@ -397,8 +325,8 @@ function raisedText(csg: CsgApi, scope: CsgScope, text: TextElement, section: Cr
  */
 function edgedPrisms(csg: CsgApi, scope: CsgScope, outline: CrossSection, plate: Plate, quality: Quality): (z1: number) => Manifold {
   if (plate.edgeSize <= 0) return (z1) => prismOf(scope, outline, 0, z1);
-  const shrunk = new Map<number, Terrace['rings']>();
-  const ringsOf = (inset: number): Terrace['rings'] => {
+  const shrunk = new Map<number, Rings>();
+  const ringsOf = (inset: number): Rings => {
     const known = shrunk.get(inset);
     if (known) return known;
     const rings = shrunkRings(scope, outline, inset);
@@ -488,7 +416,16 @@ export function buildSolid(
     const reliefs = [
       ...images.map(({ image, raster }) => imageSolid(csg, scope, image, raster, thickness, quality)),
       // from inside the base, so the text is one with whatever is under it
-      ...raised.map(({ text, section }) => raisedText(csg, scope, text, section, thickness, quality)),
+      // from inside the base up to its height (spec §4), its top edge rounded or chamfered
+      ...raised.map(({ text, section }) =>
+        topEdgePrism(csg, scope, section, {
+          z0: thickness / 2,
+          top: thickness + text.height,
+          size: text.edgeSize,
+          profile: text.edgeProfile,
+          step: EDGE_STEP[quality],
+        }),
+      ),
     ];
     const additive = scope.keep(csg.Manifold.union([base, ...reliefs]));
     // its edges trim whatever reaches them

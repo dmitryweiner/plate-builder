@@ -6,20 +6,14 @@
 // with manifold (worker/build.ts). These rings are what the 2D view draws at
 // once, before the worker answers.
 
+import { CHORD_TOLERANCE, segmentsFor } from 'maker-kit/core/edges';
 import type { Plate, PrimitiveKind } from './state';
+
+export { CHORD_TOLERANCE, segmentsFor };
 
 export type Point = [number, number];
 /** A closed polygon; the last point joins the first. */
 export type Ring = Point[];
-
-/** How far a chord may stray from the curve, mm: well under a nozzle's line. */
-export const CHORD_TOLERANCE = 0.01;
-
-/** Segments of a full circle of this radius, a multiple of four so the box touches the curve. */
-export function segmentsFor(radius: number, tolerance = CHORD_TOLERANCE): number {
-  const n = radius <= tolerance ? 8 : Math.PI / Math.acos(1 - tolerance / radius);
-  return Math.min(1024, Math.max(8, 4 * Math.ceil(n / 4)));
-}
 
 /** Signed area (shoelace): positive for counter-clockwise. */
 export function ringArea(ring: Ring): number {

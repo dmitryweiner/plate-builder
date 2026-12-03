@@ -16,7 +16,9 @@ then onto v0.4.0 with its K7 (2026-11-11: csg, the message list, the list
 card, the banner's advice, the offline check), then v0.5.2 (2026-11-20),
 then v0.5.3 (2026-11-22: the name button keeps its width on a desktop),
 then v0.6.0 (2026-11-26: fonts, text rasters, picture import, raster
-contours and heightfields, taken from this app into the kit for ClayForm);
+contours and heightfields, taken from this app into the kit for ClayForm),
+then v0.7.0 (2026-12-03: the edges' profile, terraces and terraced mesh,
+taken from this app into the kit for ClayForm's letter smoothing);
 the decisions and deviations are in maker-kit's `plans/PLAN.md`. For joint work on the app
 and the kit: `npm link ../maker-kit` — but the dev server then cannot load
 manifold's WASM from the kit's own `node_modules` and the smoke fails, so a
@@ -67,9 +69,10 @@ publishes `dist/` to GitHub Pages.
   (fuzz-tested).
 - Manifold objects live in a `CsgScope` and are disposed.
 - The edges are no boolean: the outline's prism is one terraced mesh
-  (`edgedPrisms` in `worker/build.ts`), and so is a raised text with letter
-  edges (`raisedText`); neighbouring terraces' insets differ by at least
-  `EDGE_MIN_GAP`, so their rings never cross.
+  (`edgedPrisms` in `worker/build.ts`, on the kit's `terraceSolid`), and
+  so is a raised text with letter edges (the kit's `topEdgePrism`);
+  neighbouring terraces' insets differ by at least `EDGE_MIN_GAP`, so their
+  rings never cross.
 - No two solids in one boolean share a plane by construction (`ε` offsets);
   where unavoidable, cutters get a few microns of jitter.
 - The worker client keeps one waiting job per lane; a replaced job resolves
@@ -139,8 +142,9 @@ browser (service worker, layout, workers) → a step in `scripts/smoke.mjs`.
   heights, the sealed magnets' pause),
   `holes.ts` (footprints, boxes and cutters of the hole kinds),
   `magnets.ts` (magnet layouts placed on the outline, pockets, cutters),
-  `edges.ts` (the edges' profile, terraces and slabs; a raised text's top
-  edge),
+  `edges.ts` (the plate's slabs: which faces are rounded, the wall
+  between them; the profile and its terraces are the kit's `core/edges`,
+  the terraced mesh its `csg/terraces`),
   `warnings.ts` (the warnings that need no CSG). Meshes, STL and the
   export gate are maker-kit's `3d/mesh`, `3d/stl`, `3d/validate`; the
   heightfield solid `3d/heightfield`; marching squares, the text raster's
