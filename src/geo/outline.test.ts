@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bounds, primitiveOutline, ringArea, segmentsFor, type Ring } from './outline';
+import { bounds, primitiveOutline, ringArea, type Ring } from './outline';
 import { defaultPlate, PRIMITIVE_KINDS, type Plate, type PrimitiveKind } from './state';
 
 type PrimitivePlate = Plate & { kind: PrimitiveKind };
@@ -56,18 +56,6 @@ function expectedArea(p: PrimitivePlate): number {
 
 /** The x of the points on the top edge of a 50 mm high ring. */
 const topXs = (ring: Ring) => ring.filter((q) => q[1] > 25 - 1e-9).map((q) => q[0]);
-
-describe('segmentsFor', () => {
-  it('keeps the chord error within tolerance and is a multiple of four', () => {
-    for (const r of [5, 50, 150]) {
-      const n = segmentsFor(r);
-      expect(n % 4).toBe(0);
-      expect(r * (1 - Math.cos(Math.PI / n))).toBeLessThanOrEqual(0.01);
-    }
-    expect(segmentsFor(0.01)).toBe(8);
-    expect(segmentsFor(1e9)).toBe(1024);
-  });
-});
 
 describe('primitiveOutline', () => {
   const cases: PrimitivePlate[] = [

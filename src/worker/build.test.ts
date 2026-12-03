@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { EDGE_JITTER, edgeInset } from '../geo/edges';
+import { EDGE_JITTER, edgeInset } from 'maker-kit/core/edges';
 import { meshNormals } from 'maker-kit/3d/mesh';
 import { bounds, ringArea } from '../geo/outline';
 import type { Raster } from '../geo/heightmap';
