@@ -16,7 +16,7 @@ browser, offline included.
 - Images (PNG, JPEG, WebP, GIF, SVG) as relief, with levels, inversion and
   smoothing; transparency is height 0.
 - Texts in thirteen bundled fonts (Latin, Cyrillic, Hebrew), several lines,
-  raised (their top edges rounded or chamfered, if wanted) or engraved, on
+  raised (their top edges and feet rounded or chamfered, if wanted) or engraved, on
   an arc.
 - Holes: round, slot, countersunk, hidden keyhole from the back.
 - Magnets in the back (a fridge magnet): 1 to 4, their size and a layout;

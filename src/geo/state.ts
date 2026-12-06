@@ -6,7 +6,7 @@
 // result is always within the ranges below (fuzz-tested), so the rest of the
 // app never checks a field again.
 
-import { EDGE_PROFILES, type EdgeProfile } from 'maker-kit/core/edges';
+import { EDGE_PROFILES, letterEdgeSize, type EdgeProfile } from 'maker-kit/core/edges';
 
 export const STATE_VERSION = 1;
 
@@ -551,6 +551,11 @@ export function maxEngraveDepth(thickness: number): number {
   return Math.round((thickness - ENGRAVE_FLOOR) * 1e6) / 1e6;
 }
 
+/** A raised text's letter edges, mm: its tops and its feet share its height, each at most half of it. */
+export function maxTextEdge(height: number): number {
+  return letterEdgeSize(RANGES.textEdge.max, height);
+}
+
 function sanitizeText(e: Fields, thickness: number): TextElement {
   const height = num(e.height, RANGES.textHeight);
   return {
@@ -570,7 +575,7 @@ function sanitizeText(e: Fields, thickness: number): TextElement {
     arcSide: oneOf(e.arcSide, ['outside', 'inside'], 'outside'),
     inOutline: bool(e.inOutline, true),
     // a text saved before its edge has a sharp one
-    edgeSize: num(e.edgeSize, RANGES.textEdge, Math.min(RANGES.textEdge.max, height)),
+    edgeSize: num(e.edgeSize, RANGES.textEdge, maxTextEdge(height)),
     edgeProfile: oneOf(e.edgeProfile, EDGE_PROFILES, 'fillet'),
   };
 }

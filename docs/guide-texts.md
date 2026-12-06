@@ -18,12 +18,16 @@ Its text field has the focus with "Text" selected: type, and the words replace i
   cut into it by its **depth** (at most the thickness less 0.4 mm), through
   images and the rim too.
 - **Letter edges** round (or chamfer at 45°) the top edges of raised
-  letters, 0–5 mm and at most their height, as **Edge fillet** does for the
-  plate. Where a stroke is thinner than twice the size, its top comes to a
-  ridge a little lower than the rest. The preview shows the curve in coarse
-  steps; the exported STL in 0.1 mm ones, finer than a printed layer.
+  letters and, by the same size, their feet on the plate (a cove, as
+  **Edge fillet** rounds the plate): 0–5 mm and at most half their height,
+  which the top and the foot share. A stamp pressed into clay, or clay
+  pressed into a mould, then leaves no sharp edge to catch at either. Where
+  a stroke is thinner than twice the size, its top comes to a ridge a
+  little lower than the rest; letters closer than twice the size join at
+  their feet. The preview shows the curves in coarse steps; the exported
+  STL in 0.1 mm ones, finer than a printed layer.
 
-![A house number with 2 mm letter edges](images/house-number-edges.png)
+![A house number with 1 mm letter edges](images/house-number-edges.png)
 
 - **On an arc**: the block becomes one line (a warning says when lines were
   joined) bent around a circle of the **arc radius**, whose centre is the

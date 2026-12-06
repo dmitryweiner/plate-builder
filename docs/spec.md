@@ -184,7 +184,7 @@ Up to 10 text blocks. Each has:
 | Alignment                    | left, centre, right                                                                                            | centre                 |
 | Raised / engraved            |                                                                                                                | raised                 |
 | Height (raised)              | 0.2–10 mm                                                                                                      | 1                      |
-| Letter edges (raised)        | 0–5 mm, at most the height: the letters' top edges rounded or chamfered 45°, as the plate's (§2.2a)            | 0, rounded             |
+| Letter edges (raised)        | 0–5 mm, at most half the height: the letters' top edges and their feet on the plate rounded or chamfered 45°   | 0, rounded             |
 | Depth (engraved)             | 0.2 mm … T − 0.4 mm                                                                                            | 0.6                    |
 | Position x, y; rotation      |                                                                                                                | centre, 0              |
 | On an arc                    | on/off                                                                                                         | off                    |
@@ -302,9 +302,13 @@ plate = ( base ∪ rim ∪ frame ∪ images ∪ raised texts ) ∩ outline prism
   level `ε` below `T` (so it never shares a plane with the base's top), then
   turned and moved into place. Their union is the max of the heights.
 - **raised texts with letter edges**: the text's section shrunk level by
-  level (the plate's edge profile and steps, §2.2a, counted down from the
-  text's top) and stacked into one terraced mesh, from just inside the base;
-  a stroke thinner than twice the edge ends lower, in a ridge.
+  level at its top and grown at its foot (the plate's edge profile and
+  steps, §2.2a, counted down from the text's top and up from the base's top
+  `T`; the kit's `letterPrism`) and stacked into one terraced mesh, from
+  just inside the base, the widest foot terrace there; a stroke thinner than
+  twice the edge ends lower, in a ridge. The feet's coves reach the edge's
+  size beyond the letters (the 2D view and the boxes show the letters
+  themselves); the outline's prism trims them as it trims everything.
 - **raised texts, rim, frame**: 2D contours (cross-sections) extruded from
   just inside the base to their heights.
 - **engraved texts**: contours extruded from `T − depth` to above the top.

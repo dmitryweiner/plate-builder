@@ -41,7 +41,7 @@ const DOCS = [
     '--panel',
     '#element_text-edgeSize',
     '--eval',
-    "const n = document.querySelector('#element_text-edgeSize_n'); n.value = '2'; n.dispatchEvent(new Event('change'));",
+    "const n = document.querySelector('#element_text-edgeSize_n'); n.value = '1'; n.dispatchEvent(new Event('change'));",
   ],
   ['--out', 'docs/images/keychain.png', '--preset', 'keychain'],
   ['--out', 'docs/images/medal.png', '--preset', 'medal'],
