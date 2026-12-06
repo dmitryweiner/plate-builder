@@ -97,7 +97,7 @@ function expectValid(state: PlateState): void {
     inRange(text.height, RANGES.textHeight);
     inRange(text.depth, { min: RANGES.engraveDepth.min, max: p.thickness - 0.4 + 1e-9 });
     inRange(text.arcRadius, RANGES.arcRadius);
-    inRange(text.edgeSize, { min: RANGES.textEdge.min, max: Math.min(RANGES.textEdge.max, text.height) + 1e-9 });
+    inRange(text.edgeSize, { min: RANGES.textEdge.min, max: Math.min(RANGES.textEdge.max, text.height / 2) + 1e-9 });
     expect(EDGE_PROFILES).toContain(text.edgeProfile);
   }
   const m = state.magnets;
@@ -278,17 +278,18 @@ function sanitizedPlate(over: Record<string, unknown>) {
   return sanitizeState({ ...state, plate: { ...state.plate, ...over } }).plate;
 }
 
-describe('a text’s top edge', () => {
+describe('a text’s letter edges', () => {
   it('is sharp by default, a fillet when made', () => {
     const text = defaultText(defaultState());
     expect([text.edgeSize, text.edgeProfile]).toEqual([0, 'fillet']);
   });
 
-  it('is at most the text’s height', () => {
+  it('is at most half the text’s height: its tops and its feet share it', () => {
     const state = fullState();
     const text = (over: Record<string, unknown>) => sanitizeState({ ...state, texts: [{ ...state.texts[0], ...over }] }).texts[0];
-    expect(text({ height: 1, edgeSize: 3 })?.edgeSize).toBe(1);
-    expect(text({ height: 10, edgeSize: 9 })?.edgeSize).toBe(5);
+    expect(text({ height: 1, edgeSize: 3 })?.edgeSize).toBe(0.5);
+    expect(text({ height: 4, edgeSize: 1.5 })?.edgeSize).toBe(1.5);
+    expect(text({ height: 12, edgeSize: 9 })?.edgeSize).toBe(5);
     expect(text({ edgeSize: -1, edgeProfile: 'bevel' })).toMatchObject({ edgeSize: 0, edgeProfile: 'fillet' });
   });
 

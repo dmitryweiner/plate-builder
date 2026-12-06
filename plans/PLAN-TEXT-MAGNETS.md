@@ -226,3 +226,12 @@ One branch and PR each, smallest first:
 - **Item 6**: a fixed 240 px squeezed the language picker on a narrow
   desktop bar (760 px, Ukrainian); the button gives way first
   (`flex: 0 100 240px`), the kit's smoke checks the picker whole.
+
+## After (2026-12-06)
+
+- The letters' feet are rounded too, by the same size and profile as
+  their tops (a cove on the plate): a stamp's sharp foot left a sharp edge
+  in the clay that caught. The edge is at most half the height now (the
+  top and the foot share it). The geometry is the kit's `letterPrism`
+  (maker-kit `v0.8.0`, its K10). Measured: "PLATE BUILDER" 8 mm with a
+  0.5 mm fillet, preview 121 ms, export 183 ms (twice the terraces).

@@ -9,7 +9,7 @@ import type { CrossSection, Manifold } from 'manifold-3d';
 import { elementBox } from '../geo/boxes';
 import { EDGE_STEP } from 'maker-kit/core/edges';
 import { edgeOn, edgeSlabs } from '../geo/edges';
-import { shrunkRings, terraceSolid, topEdgePrism, type Rings } from 'maker-kit/csg/terraces';
+import { letterPrism, shrunkRings, terraceSolid, type Rings } from 'maker-kit/csg/terraces';
 import { heightfieldMesh } from 'maker-kit/3d/heightfield';
 import { LEVEL, sampleField, traceContours, type TextRaster } from 'maker-kit/core/raster';
 import { heightField, processPixels, type Raster } from '../geo/heightmap';
@@ -416,10 +416,11 @@ export function buildSolid(
     const reliefs = [
       ...images.map(({ image, raster }) => imageSolid(csg, scope, image, raster, thickness, quality)),
       // from inside the base, so the text is one with whatever is under it
-      // from inside the base up to its height (spec §4), its top edge rounded or chamfered
+      // from inside the base up to its height (spec §4), its letters' tops and feet on the base rounded or chamfered
       ...raised.map(({ text, section }) =>
-        topEdgePrism(csg, scope, section, {
+        letterPrism(csg, scope, section, {
           z0: thickness / 2,
+          foot: thickness,
           top: thickness + text.height,
           size: text.edgeSize,
           profile: text.edgeProfile,

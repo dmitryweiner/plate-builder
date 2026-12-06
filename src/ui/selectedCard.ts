@@ -9,6 +9,7 @@ import {
   HOLE_KINDS,
   LIMITS,
   maxEngraveDepth,
+  maxTextEdge,
   RANGES,
   type HoleElement,
   type HoleKind,
@@ -199,11 +200,11 @@ export function elementControls(id: string): Control<PlateState, TextKey>[] {
       isText,
     ),
     textRange('height', 'textHeight', RANGES.textHeight, 0.1, 'mm', (s) => text(s)?.mode === 'raised'),
-    // the letters' top edges, at most as high as they stand
+    // the letters' top edges and feet, each at most half as high as they stand
     textRange(
       'edgeSize',
       'textEdge',
-      { ...RANGES.textEdge, max: (s) => Math.min(RANGES.textEdge.max, text(s)?.height ?? RANGES.textHeight.def) },
+      { ...RANGES.textEdge, max: (s) => maxTextEdge(text(s)?.height ?? RANGES.textHeight.def) },
       0.1,
       'mm',
       (s) => text(s)?.mode === 'raised',

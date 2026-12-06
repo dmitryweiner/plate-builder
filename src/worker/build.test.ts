@@ -324,24 +324,27 @@ describe('texts', () => {
     expect(report.volume).toBeCloseTo(100 * 60 * 3 + 20 * 8 * 1.5, -1);
   });
 
-  it('a chamfered top edge: watertight, as high, its top shrunk by the top terrace, the chamfer’s volume gone', () => {
-    // a preview's 0.5 mm chamfer: four terraces, the top one 0.4375 in
-    const { mesh, report } = builtTexts(plateWithTexts([{ height: 1, edgeSize: 0.5, edgeProfile: 'chamfer' }]), [blockRaster(20, 8)]);
+  it('a chamfered letter: watertight, as high, its top shrunk by the top terrace, its foot grown on the plate’s face', () => {
+    // a preview's 0.5 mm chamfer: four terraces on each edge, the top one 0.4375 in, the foot's widest 0.4375 out
+    const { mesh, report } = builtTexts(plateWithTexts([{ height: 2, edgeSize: 0.5, edgeProfile: 'chamfer' }]), [blockRaster(20, 8)]);
     expect(report.watertight).toBe(true);
     expect(assessExport(report, true).blockers).toEqual([]);
-    expect(report.bbox.max[2]).toBeCloseTo(4, 4);
-    const inset = 0.4375 + EDGE_JITTER;
-    expect(faceArea(mesh, 4)).toBeCloseTo((20 - 2 * inset) * (8 - 2 * inset), 2);
-    // a 45° chamfer takes r² / 2 along the 56 mm around the block
-    expect(report.volume).toBeCloseTo(100 * 60 * 3 + 20 * 8 - 56 * 0.125, 0);
+    expect(report.bbox.max[2]).toBeCloseTo(5, 4);
+    const terrace = 0.4375 + EDGE_JITTER;
+    expect(faceArea(mesh, 5)).toBeCloseTo((20 - 2 * terrace) * (8 - 2 * terrace), 2);
+    // the plate's face is what the widest foot terrace (round at the corners, in chords) leaves of it: 25 mm² less than the block does
+    expect(faceArea(mesh, 3)).toBeCloseTo(100 * 60 - (20 * 8 + 56 * terrace + Math.PI * terrace ** 2), 0);
+    // the foot's cove gives back the r² / 2 along the 56 mm around that the top's chamfer takes, and adds the corners'
+    const r = 0.5;
+    expect(report.volume).toBeCloseTo(100 * 60 * 3 + 20 * 8 * 2 + ((Math.PI + 4) * r ** 3) / 3, 0);
   });
 
-  it('a rounded top edge as high as the text takes the quarter round’s volume', () => {
-    const { report } = builtTexts(plateWithTexts([{ height: 1, edgeSize: 1 }]), [blockRaster(20, 8)]);
-    expect(report.watertight).toBe(true);
-    expect(report.bbox.max[2]).toBeCloseTo(4, 4);
-    const rounded = 100 * 60 * 3 + 20 * 8 - report.volume;
-    expect(Math.abs(rounded / (56 * (1 - Math.PI / 4)) - 1)).toBeLessThan(0.1);
+  it('a letter’s edge takes at most half its height, its top and its foot one each', () => {
+    const half = builtTexts(plateWithTexts([{ height: 1, edgeSize: 0.5 }]), [blockRaster(20, 8)]);
+    const more = builtTexts(plateWithTexts([{ height: 1, edgeSize: 1 }]), [blockRaster(20, 8)]);
+    expect(more.report.watertight).toBe(true);
+    expect(more.report.bbox.max[2]).toBeCloseTo(4, 4);
+    expect(more.report.volume).toBeCloseTo(half.report.volume, 6);
   });
 
   it('a stroke thinner than twice the edge ends lower, in a ridge, never cut through', () => {
