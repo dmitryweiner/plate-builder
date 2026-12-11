@@ -658,7 +658,9 @@ await app.run(
       let { info } = await built(page);
       await page.selectOption('#plate_kind', 'vignette');
       const ids = await page.locator('.vignette').evaluateAll((nodes) => nodes.map((n) => n.dataset.id));
-      check(ids.length > 0, 'the catalog is empty');
+      for (const id of ['art-deco', 'laurel-oval', 'ribbon-banner', 'flourished-label', 'fan-cartouche', 'baroque-oval']) {
+        check(ids.includes(id), `catalog vignette missing: ${id}`);
+      }
       for (const id of ids) {
         await page.click(`.vignette[data-id="${id}"]`);
         ({ info } = await built(page, info));

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 150" width="360" height="150">
+  <!-- A bowed ribbon with swallowtail ends. Drawn for Plate Builder, CC0. -->
+  <path fill="#000" fill-rule="evenodd" d="
+    M 58 20 Q 180 -18 302 20 L 310 35 L 360 24 L 342 65 L 360 112 L 302 103
+    L 299 132 Q 180 155 61 132 L 58 103 L 0 112 L 18 65 L 0 24 L 50 35 Z
+    M 76 34 Q 180 5 284 34 L 283 116 Q 180 135 77 116 Z"/>
+</svg>

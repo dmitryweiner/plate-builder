@@ -23,6 +23,54 @@
       "source": "drawn for Plate Builder",
       "author": "Plate Builder",
       "licence": "CC0-1.0"
+    },
+    {
+      "id": "art-deco",
+      "file": "art-deco.svg",
+      "names": { "en": "Art Deco", "ru": "Ар-деко", "uk": "Ар-деко", "he": "אר דקו" },
+      "source": "drawn for Plate Builder",
+      "author": "Plate Builder",
+      "licence": "CC0-1.0"
+    },
+    {
+      "id": "laurel-oval",
+      "file": "laurel-oval.svg",
+      "names": { "en": "Laurel oval", "ru": "Лавровый овал", "uk": "Лавровий овал", "he": "סגלגל עלי דפנה" },
+      "source": "drawn for Plate Builder",
+      "author": "Plate Builder",
+      "licence": "CC0-1.0"
+    },
+    {
+      "id": "ribbon-banner",
+      "file": "ribbon-banner.svg",
+      "names": { "en": "Ribbon banner", "ru": "Лента", "uk": "Стрічка", "he": "סרט" },
+      "source": "drawn for Plate Builder",
+      "author": "Plate Builder",
+      "licence": "CC0-1.0"
+    },
+    {
+      "id": "flourished-label",
+      "file": "flourished-label.svg",
+      "names": { "en": "Flourished label", "ru": "Табличка с завитками", "uk": "Табличка із завитками", "he": "שלט עם עיטורים" },
+      "source": "drawn for Plate Builder",
+      "author": "Plate Builder",
+      "licence": "CC0-1.0"
+    },
+    {
+      "id": "fan-cartouche",
+      "file": "fan-cartouche.svg",
+      "names": { "en": "Fan cartouche", "ru": "Картуш с веером", "uk": "Картуш із віялом", "he": "קרטוש עם מניפה" },
+      "source": "drawn for Plate Builder",
+      "author": "Plate Builder",
+      "licence": "CC0-1.0"
+    },
+    {
+      "id": "baroque-oval",
+      "file": "baroque-oval.svg",
+      "names": { "en": "Baroque oval", "ru": "Овал барокко", "uk": "Овал бароко", "he": "מסגרת בארוק אליפטית" },
+      "source": "drawn for Plate Builder",
+      "author": "Plate Builder",
+      "licence": "CC0-1.0"
     }
   ]
 }

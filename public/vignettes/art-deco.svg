@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <!-- Stepped corners and a shallow crest. Drawn for Plate Builder, CC0. -->
+  <path fill="#000" fill-rule="evenodd" d="
+    M 124 0 H 196 V 8 H 274 V 18 H 294 V 31 H 308 V 48 H 320
+    V 152 H 308 V 169 H 294 V 182 H 274 V 192 H 196 V 200 H 124
+    V 192 H 46 V 182 H 26 V 169 H 12 V 152 H 0 V 48 H 12 V 31 H 26 V 18 H 46 V 8 H 124 Z
+    M 58 27 H 262 V 37 H 280 V 50 H 294 V 63 H 302 V 137 H 294 V 150
+    H 280 V 163 H 262 V 173 H 58 V 163 H 40 V 150 H 26 V 137 H 18
+    V 63 H 26 V 50 H 40 V 37 H 58 Z"/>
+</svg>
